@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Couchlight: the button bottom right while an episode's closing credits are playing. It reads
+     "Next episode" when the episode is over where its credits start and another one follows (with
+     the next episode's card above it), and "Skip" when more of the episode comes after them
+     (couch_next_pct is 0 for "Next episode").
+     Like "Skip intro" it is only a picture: OK opens the player controls as usual, and VideoOSD.xml
+     turns that into the action (see its onload lines).
+     While the skin setting couch_next_auto is on it counts down: the button is pale and fills with
+     white from the left over 2 seconds; when it is full, the couchcount timers in Timers.xml act as OK
+     would. Any other button calls the countdown off (couchnextcancel): the fill goes, the button stays.
+     The fill is a half disc at the left, a white bar stretched from nothing to full width (zoom
+     animation, anchored at its left edge) and a half disc at the right that appears at the end, so
+     the round ends never squash.
+     When it shows is decided by the CouchNextNow expression in Includes.xml; the launcher switches
+     it on at the exact moment the credits start (see Kodi.kt, watch). -->
+<window type="dialog" id="1122">
+	<visible>$EXP[CouchNextNow] + Window.IsActive(fullscreenvideo) + !Window.IsActive(videoosd) + !Skin.HasSetting(couch_next) + !Skin.HasSetting(couch_leave) + String.IsEmpty(Skin.String(couch_jump))</visible>
+	<animation type="WindowOpen" reversible="false">
+		<effect type="fade" start="0" end="100" time="220"/>
+		<effect type="slide" start="0,14" end="0,0" time="220" tween="cubic" easing="out"/>
+	</animation>
+	<animation type="WindowClose" reversible="false">
+		<effect type="fade" start="100" end="0" time="180"/>
+	</animation>
+	<zorder>1</zorder>
+	<controls>
+		<!-- "Next episode": the next episode's card (its still, code and length, title; filled in by the
+		     launcher: skin strings couch_next_thumb, couch_next_code, couch_next_title), and under it the
+		     button, as wide as the card. Right edge 96 from the screen's. -->
+		<control type="group">
+			<visible>String.IsEqual(Skin.String(couch_next_pct),0)</visible>
+			<control type="image">
+				<left>1424</left>
+				<top>548</top>
+				<width>400</width>
+				<height>316</height>
+				<texture border="24" colordiffuse="E00E1118">couch/card.png</texture>
+			</control>
+			<control type="image">
+				<left>1436</left>
+				<top>560</top>
+				<width>376</width>
+				<height>212</height>
+				<texture diffuse="couch/thumbmask.png" colordiffuse="14FFFFFF">colors/white.png</texture>
+			</control>
+			<control type="image">
+				<left>1436</left>
+				<top>560</top>
+				<width>376</width>
+				<height>212</height>
+				<aspectratio>scale</aspectratio>
+				<fadetime>200</fadetime>
+				<texture diffuse="couch/thumbmask.png" background="true">$INFO[Skin.String(couch_next_thumb)]</texture>
+			</control>
+			<control type="label">
+				<left>1440</left>
+				<top>782</top>
+				<width>368</width>
+				<height>28</height>
+				<aligny>center</aligny>
+				<font>couch_card_small</font>
+				<textcolor>FFA8B3C7</textcolor>
+				<label>$INFO[Skin.String(couch_next_code)]</label>
+			</control>
+			<control type="label">
+				<left>1440</left>
+				<top>810</top>
+				<width>368</width>
+				<height>38</height>
+				<aligny>center</aligny>
+				<font>couch_card_title</font>
+				<textcolor>FFF2F5FA</textcolor>
+				<label>$INFO[Skin.String(couch_next_title)]</label>
+			</control>
+			<control type="image">
+				<left>1424</left>
+				<top>884</top>
+				<width>400</width>
+				<height>64</height>
+				<texture border="32" colordiffuse="F2FFFFFF">couch/pill.png</texture>
+				<visible>!Skin.HasSetting(couch_next_auto)</visible>
+				<animation effect="fade" time="150">VisibleChange</animation>
+			</control>
+			<control type="group">
+				<visible>Skin.HasSetting(couch_next_auto)</visible>
+				<animation effect="fade" time="150">Hidden</animation>
+				<control type="image">
+					<left>1424</left>
+					<top>884</top>
+					<width>400</width>
+					<height>64</height>
+					<texture border="32" colordiffuse="8CFFFFFF">couch/pill.png</texture>
+				</control>
+				<control type="image">
+					<left>1424</left>
+					<top>884</top>
+					<width>32</width>
+					<height>64</height>
+					<texture colordiffuse="F2FFFFFF">couch/capl.png</texture>
+				</control>
+				<control type="image">
+					<left>1456</left>
+					<top>884</top>
+					<width>336</width>
+					<height>64</height>
+					<texture colordiffuse="F2FFFFFF">colors/white.png</texture>
+					<animation type="WindowOpen" reversible="false">
+						<effect type="zoom" start="0,100" end="100,100" center="1456,916" time="2000" tween="linear"/>
+					</animation>
+				</control>
+				<control type="image">
+					<left>1792</left>
+					<top>884</top>
+					<width>32</width>
+					<height>64</height>
+					<texture colordiffuse="F2FFFFFF">couch/capr.png</texture>
+					<animation type="WindowOpen" reversible="false">
+						<effect type="fade" start="0" end="100" delay="1960" time="40"/>
+					</animation>
+				</control>
+			</control>
+			<control type="grouplist">
+				<left>1424</left>
+				<top>884</top>
+				<width>400</width>
+				<height>64</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>12</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="image">
+					<left>0</left>
+					<top>20</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="FF10131A">couch/next.png</texture>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>auto</width>
+					<height>64</height>
+					<aligny>center</aligny>
+					<font>couch_button</font>
+					<textcolor>FF10131A</textcolor>
+					<label>Next episode</label>
+				</control>
+			</control>
+		</control>
+		<!-- "Skip": 160 wide -->
+		<control type="group">
+			<visible>!String.IsEqual(Skin.String(couch_next_pct),0)</visible>
+			<control type="image">
+				<left>1664</left>
+				<top>884</top>
+				<width>160</width>
+				<height>64</height>
+				<texture border="32" colordiffuse="F2FFFFFF">couch/pill.png</texture>
+				<visible>!Skin.HasSetting(couch_next_auto)</visible>
+				<animation effect="fade" time="150">VisibleChange</animation>
+			</control>
+			<control type="group">
+				<visible>Skin.HasSetting(couch_next_auto)</visible>
+				<animation effect="fade" time="150">Hidden</animation>
+				<control type="image">
+					<left>1664</left>
+					<top>884</top>
+					<width>160</width>
+					<height>64</height>
+					<texture border="32" colordiffuse="8CFFFFFF">couch/pill.png</texture>
+				</control>
+				<control type="image">
+					<left>1664</left>
+					<top>884</top>
+					<width>32</width>
+					<height>64</height>
+					<texture colordiffuse="F2FFFFFF">couch/capl.png</texture>
+				</control>
+				<control type="image">
+					<left>1696</left>
+					<top>884</top>
+					<width>96</width>
+					<height>64</height>
+					<texture colordiffuse="F2FFFFFF">colors/white.png</texture>
+					<animation type="WindowOpen" reversible="false">
+						<effect type="zoom" start="0,100" end="100,100" center="1696,916" time="2000" tween="linear"/>
+					</animation>
+				</control>
+				<control type="image">
+					<left>1792</left>
+					<top>884</top>
+					<width>32</width>
+					<height>64</height>
+					<texture colordiffuse="F2FFFFFF">couch/capr.png</texture>
+					<animation type="WindowOpen" reversible="false">
+						<effect type="fade" start="0" end="100" delay="1960" time="40"/>
+					</animation>
+				</control>
+			</control>
+			<control type="grouplist">
+				<left>1664</left>
+				<top>884</top>
+				<width>160</width>
+				<height>64</height>
+				<orientation>horizontal</orientation>
+				<align>center</align>
+				<itemgap>12</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="image">
+					<left>0</left>
+					<top>20</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="FF10131A">couch/skip.png</texture>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>auto</width>
+					<height>64</height>
+					<aligny>center</aligny>
+					<font>couch_button</font>
+					<textcolor>FF10131A</textcolor>
+					<label>Skip</label>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Couchlight player bar: what you see when a video is paused, being seeked, or the controls are open.
+     A thin rounded progress line near the bottom edge, title on the left, times underneath. Nothing at the top. -->
+<window>
+	<visible>Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)</visible>
+	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo) | Window.IsActive(1110)]</visible>
+	<!-- Couchlight: no bar for a few seconds after "Skip intro" or "Next episode" (timer couchskipped in
+	     Timers.xml), unless the video is paused or the controls have been opened in the normal way. -->
+	<visible>!Skin.TimerIsRunning(couchskipped) | Player.Paused | [Window.IsActive(videoosd) + String.IsEmpty(Window(home).Property(couchskip))]</visible>
+	<visible>Player.Seeking | Player.HasPerformedSeek(3) | [Player.Paused + !Player.Caching] | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | !String.IsEmpty(Player.SeekNumeric) | !String.IsEmpty(PVR.ChannelNumberInput)</visible>
+	<animation type="WindowOpen" reversible="false">
+		<effect type="fade" start="0" end="100" time="220"/>
+		<effect type="slide" start="0,40" end="0,0" time="260" tween="cubic" easing="out"/>
+	</animation>
+	<animation type="WindowClose" reversible="false">
+		<effect type="fade" start="100" end="0" time="260"/>
+	</animation>
+	<depth>DepthOSD</depth>
+	<zorder>0</zorder>
+	<controls>
+		<control type="group">
+			<visible>!Player.HasGame</visible>
+			<!-- Soft dark fade so white text reads on any picture -->
+			<control type="image">
+				<left>0</left>
+				<bottom>0</bottom>
+				<width>1920</width>
+				<height>420</height>
+				<texture>couch/fade.png</texture>
+			</control>
+
+			<!-- Title: show name (or movie name), then season / episode / episode name -->
+			<control type="label">
+				<left>96</left>
+				<top>872</top>
+				<width>1100</width>
+				<height>52</height>
+				<aligny>center</aligny>
+				<animation effect="slide" end="100,0" time="200" tween="cubic" easing="out" condition="Window.IsActive(videoosd) + String.IsEmpty(Window(home).Property(couchskip))">Conditional</animation>
+				<font>couch_title</font>
+				<textcolor>FFFFFFFF</textcolor>
+				<shadowcolor>66000000</shadowcolor>
+				<label>$VAR[CouchTitle]</label>
+			</control>
+			<control type="label">
+				<left>96</left>
+				<top>924</top>
+				<width>1100</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<animation effect="slide" end="100,0" time="200" tween="cubic" easing="out" condition="Window.IsActive(videoosd) + String.IsEmpty(Window(home).Property(couchskip))">Conditional</animation>
+				<font>couch_sub</font>
+				<textcolor>B8FFFFFF</textcolor>
+				<shadowcolor>66000000</shadowcolor>
+				<label>$VAR[CouchSubtitle]</label>
+				<visible>!String.IsEmpty(VideoPlayer.TVShowTitle)</visible>
+			</control>
+
+			<!-- Progress line -->
+			<control type="progress">
+				<left>96</left>
+				<top>994</top>
+				<width>1728</width>
+				<height>8</height>
+				<info>Player.Progress</info>
+				<texturebg border="4" colordiffuse="40FFFFFF">couch/bar.png</texturebg>
+				<lefttexture />
+				<midtexture border="4" colordiffuse="FFFFFFFF">couch/bar.png</midtexture>
+				<righttexture />
+				<overlaytexture />
+				<visible>!VideoPlayer.Content(LiveTV)</visible>
+			</control>
+			<!-- Lighter line from "now" to where a skip will land; the solid line catches up when the picture jumps -->
+			<control type="progress">
+				<left>96</left>
+				<top>994</top>
+				<width>1728</width>
+				<height>8</height>
+				<info>Player.SeekBar</info>
+				<texturebg border="4" colordiffuse="00FFFFFF">couch/bar.png</texturebg>
+				<lefttexture />
+				<midtexture border="4" colordiffuse="80FFFFFF">couch/bar.png</midtexture>
+				<righttexture />
+				<overlaytexture />
+				<visible>!VideoPlayer.Content(LiveTV) + [Player.Seeking | Player.HasPerformedSeek(1)]</visible>
+			</control>
+			<!-- Where a seek will land (Kodi moves this one itself) -->
+			<control type="slider" id="401">
+				<left>84</left>
+				<top>988</top>
+				<width>1752</width>
+				<height>20</height>
+				<!-- Kodi sizes the dot relative to this (invisible) texture, so it must be the same size as the dot -->
+				<texturesliderbar colordiffuse="00FFFFFF">couch/dot.png</texturesliderbar>
+				<textureslidernib>couch/dot.png</textureslidernib>
+				<textureslidernibfocus>couch/dot.png</textureslidernibfocus>
+				<visible>Player.SeekEnabled + !VideoPlayer.Content(LiveTV) + [Player.Seeking | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding]</visible>
+				<!-- The controls draw their own dot; never show two at once -->
+				<visible>!Window.IsActive(videoosd)</visible>
+			</control>
+
+			<!-- Times: elapsed on the left, remaining on the right -->
+			<control type="label">
+				<left>96</left>
+				<top>1014</top>
+				<width>400</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>couch_time</font>
+				<textcolor>D9FFFFFF</textcolor>
+				<label>$VAR[CouchElapsed]</label>
+			</control>
+			<control type="label" id="40000">
+				<centerleft>50%</centerleft>
+				<top>1014</top>
+				<width>600</width>
+				<height>34</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>couch_time</font>
+				<textcolor>B8FFFFFF</textcolor>
+				<label>$VAR[SeekLabel]</label>
+				<visible>false</visible>
+			</control>
+			<control type="label">
+				<right>96</right>
+				<top>1014</top>
+				<width>400</width>
+				<height>34</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>couch_time</font>
+				<textcolor>D9FFFFFF</textcolor>
+				<label>$INFO[Player.Duration]</label>
+				<visible>!VideoPlayer.Content(LiveTV)</visible>
+			</control>
+		</control>
+	</controls>
+</window>

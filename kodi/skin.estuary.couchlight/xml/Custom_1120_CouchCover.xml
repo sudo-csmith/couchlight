@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Couchlight: a black sheet over everything, from the moment Back is pressed during a video until
+     the launcher is in front. It hides the stopped picture and Kodi's menu behind it.
+     Shown while the skin setting couch_leave is on (see the couchleave timer in Timers.xml).
+     And shown whenever the launcher is running a video (it switches couch_watching on for that long)
+     but the video is not on screen: Kodi's menu would otherwise show for a moment each time a video
+     reaches its end. The couchwatching timer (Timers.xml) lifts it after 15 seconds without a video,
+     so a launcher that has gone away cannot leave Kodi black.
+     Not shown for "Next episode" (couch_next): the launcher fades the credits out itself, and this
+     sheet, cutting in at once, made the fade an abrupt cut (2026-11-30). -->
+<window type="dialog" id="1120">
+	<visible>Skin.HasSetting(couch_leave) | [Skin.HasSetting(couch_watching) + !Window.IsActive(fullscreenvideo) + !Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchwatching),15)]</visible>
+	<zorder>10</zorder>
+	<controls>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture>colors/black.png</texture>
+		</control>
+	</controls>
+</window>

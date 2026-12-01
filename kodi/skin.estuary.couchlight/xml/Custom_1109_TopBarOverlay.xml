@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couchlight player: the stock strip across the top (clock, chapter, "Ends at", logo) is removed.
+     Everything the player shows now lives in the bottom bar (DialogSeekBar.xml). -->
+<window type="dialog" id="1109">
+	<visible>false</visible>
+	<zorder>0</zorder>
+	<controls>
+	</controls>
+</window>

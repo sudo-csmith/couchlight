@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Couchlight.Setup.Core/Couchlight.Setup.Core.csproj" />
+    <Project Path="src/Couchlight.Setup/Couchlight.Setup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Couchlight.Setup.Tests/Couchlight.Setup.Tests.csproj" />
+  </Folder>
+</Solution>

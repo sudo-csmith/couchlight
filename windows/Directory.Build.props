@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <Authors>sudo-csmith</Authors>
+    <Product>Couchlight Setup</Product>
+    <Copyright>Copyright (c) 2026 sudo-csmith</Copyright>
+    <Deterministic>true</Deterministic>
+    <!-- Builds must not record the folder they were built in: map it to a neutral path. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

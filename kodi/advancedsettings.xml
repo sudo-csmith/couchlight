@@ -1,0 +1,7 @@
+<!-- Installed on the Shield as Kodi's userdata/advancedsettings.xml.
+     Kodi normally forgets where you were if you stop in the first 3 minutes; this keeps it from the first second. -->
+<advancedsettings version="1.0">
+  <video>
+    <ignoresecondsatstart>1</ignoresecondsatstart>
+  </video>
+</advancedsettings>

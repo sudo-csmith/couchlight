@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<!-- Couchlight: make sure the settings the launcher writes to exist (it can change skin settings
+	     from outside, but not create them), and start every run of Kodi with them cleared. -->
+	<onload>Skin.SetBool(couch_leave)</onload>
+	<onload>Skin.Reset(couch_leave)</onload>
+	<onload>Skin.SetString(couch_intro_id,0)</onload>
+	<onload>Skin.SetString(couch_intro_from,0)</onload>
+	<onload>Skin.SetString(couch_intro_to,0)</onload>
+	<onload>Skin.SetString(couch_intro_pct,0)</onload>
+	<onload>Skin.SetBool(couch_next)</onload>
+	<onload>Skin.Reset(couch_next)</onload>
+	<onload>Skin.SetBool(couch_watching)</onload>
+	<onload>Skin.Reset(couch_watching)</onload>
+	<onload>Skin.SetString(couch_next_id,0)</onload>
+	<onload>Skin.SetString(couch_next_from,0)</onload>
+	<onload>Skin.SetString(couch_next_to,0)</onload>
+	<onload>Skin.SetString(couch_next_pct,0)</onload>
+	<onload>Skin.SetString(couch_next_thumb,none)</onload>
+	<onload>Skin.SetString(couch_next_code,none)</onload>
+	<onload>Skin.SetString(couch_next_title,none)</onload>
+	<onload>Skin.SetBool(couch_next_auto)</onload>
+	<onload>Skin.Reset(couch_next_auto)</onload>
+	<onload>Skin.SetBool(couch_intro_auto)</onload>
+	<onload>Skin.Reset(couch_intro_auto)</onload>
+	<onload>Skin.SetString(couch_jump,none)</onload>
+	<onload>Skin.Reset(couch_jump)</onload>
+	<onload>Skin.SetBool(couch_skipping)</onload>
+	<onload>Skin.Reset(couch_skipping)</onload>
+	<onload>ReplaceWindow($INFO[System.StartupWindow])</onload>
+	<controls />
+</window>

@@ -1,0 +1,28 @@
+# Build output (it records the folders it was built in, so it never goes in the repository)
+build/
+bin/
+obj/
+.gradle/
+.kotlin/
+dist/
+*.apk
+*.aab
+*.zip
+
+# Local settings of tools and editors
+local.properties
+.idea/
+.vs/
+.vscode/
+*.user
+*.iml
+
+# Signing keys and secrets: never commit them
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+adbkey
+adbkey.pub
+.env

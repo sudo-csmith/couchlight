@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Installed on the Shield as Kodi's userdata/keymaps/couchlight.xml.
+     While a video is playing (with or without the player controls showing), Back leaves it and
+     returns to the Couchlight launcher instead of going into Kodi's menus.
+
+     Back only switches on the skin setting couch_leave. The player look does the rest: it stops the
+     video at once and blacks the screen (Timers.xml, Custom_1120_CouchCover.xml), and the launcher
+     then comes to the front. The video has to be stopped while Kodi is still on screen: stopped
+     after it is hidden, Kodi cannot put the display back to 60 Hz and the next video starts with
+     many seconds of black.
+
+     Delete the file on the Shield to get Kodi's normal Back behaviour again. -->
+<keymap>
+  <FullscreenVideo>
+    <keyboard>
+      <backspace>Skin.SetBool(couch_leave)</backspace>
+      <browser_back>Skin.SetBool(couch_leave)</browser_back>
+      <escape>Skin.SetBool(couch_leave)</escape>
+    </keyboard>
+    <remote>
+      <back>Skin.SetBool(couch_leave)</back>
+    </remote>
+  </FullscreenVideo>
+  <VideoOSD>
+    <keyboard>
+      <backspace>Skin.SetBool(couch_leave)</backspace>
+      <browser_back>Skin.SetBool(couch_leave)</browser_back>
+      <escape>Skin.SetBool(couch_leave)</escape>
+    </keyboard>
+    <remote>
+      <back>Skin.SetBool(couch_leave)</back>
+    </remote>
+  </VideoOSD>
+</keymap>

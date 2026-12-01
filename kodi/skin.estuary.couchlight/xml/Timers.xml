@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<timers>
+    <timer>
+        <name>autoclosevideoosd</name>
+        <description>Couchlight: the player controls close by themselves 3 seconds after the last button press. They stay up while the video is paused or one of the settings panels is open. (Stock Estuary only does this if a skin setting is switched on, and waits 4 seconds.)</description>
+        <start reset="true">Window.IsActive(videoosd) + !Player.Paused + !String.IsEqual(window(home).Property(settingslist_content),osd) + !Window.IsActive(osdsubtitlesettings) + !Window.IsActive(osdaudiosettings) + !Window.IsActive(osdvideosettings) + !Window.IsActive(OSDCMSSettings)</start>
+        <reset>Window.IsActive(videoosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 1) | Player.Paused | String.IsEqual(window(home).Property(settingslist_content),osd) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(osdvideosettings) | Window.IsActive(OSDCMSSettings)</reset>
+        <stop>!Window.IsActive(videoosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 3)</stop>
+        <onstop>Dialog.Close(videoosd)</onstop>
+    </timer>
+    <timer>
+        <name>couchleave</name>
+        <description>Couchlight: Back was pressed during a video (the keymap switches the skin setting couch_leave on). The video is stopped here, while Kodi is still on screen and able to put the display back to its normal refresh rate. The screen stays black (Custom_1120_CouchCover.xml) until the launcher has taken over and switched couch_leave off again; if no launcher does, it is switched off here after a second.</description>
+        <start reset="true">Skin.HasSetting(couch_leave)</start>
+        <stop>!Skin.HasSetting(couch_leave) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchleave),1)</stop>
+        <onstart>PlayerControl(Stop)</onstart>
+        <onstop>Skin.Reset(couch_leave)</onstop>
+    </timer>
+    <timer>
+        <name>couchnext</name>
+        <description>Couchlight: "Next episode" was chosen during the closing credits, or its countdown ran out (VideoOSD.xml and couchcountnext switch the skin setting couch_next on). The launcher sees that, starts the next episode and switches it off again. If no launcher does, it is switched off here after 3 seconds, so the black sheet never stays.</description>
+        <start reset="true">Skin.HasSetting(couch_next)</start>
+        <stop>!Skin.HasSetting(couch_next) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchnext),3)</stop>
+        <onstop>Skin.Reset(couch_next_auto)</onstop>
+        <onstop>Skin.Reset(couch_next)</onstop>
+    </timer>
+    <timer>
+        <name>couchcount</name>
+        <description>Couchlight: the countdown on the credits button (Custom_1122_CouchNextEpisode.xml). Runs from the moment the button opens with its countdown on (skin setting couch_next_auto, which the launcher switches on for credits it is sure of) for as long as both last. The button's fill takes the same 2 seconds; couchcountnext and couchcountskip then act.</description>
+        <start reset="true">Window.IsVisible(1122) + Skin.HasSetting(couch_next_auto)</start>
+        <stop>!Window.IsVisible(1122) | !Skin.HasSetting(couch_next_auto)</stop>
+    </timer>
+    <timer>
+        <name>couchcountnext</name>
+        <description>Couchlight: the countdown on "Next episode" has run out. Does what OK on the button does: switches couch_next on. couch_next_auto stays on, which tells the launcher that no button was pressed; the launcher switches it off.</description>
+        <start>Skin.TimerIsRunning(couchcount) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchcount),2) + String.IsEqual(Skin.String(couch_next_pct),0) + !Player.Paused</start>
+        <stop>!Skin.TimerIsRunning(couchcount)</stop>
+        <onstart>Skin.SetBool(couch_next)</onstart>
+    </timer>
+    <timer>
+        <name>couchcountskip</name>
+        <description>Couchlight: the countdown on "Skip" has run out (more of the episode follows its credits). Does what OK on the button does: asks for the jump past the credits (couch_jump), without the seek bar afterwards (couchskipped).</description>
+        <start>Skin.TimerIsRunning(couchcount) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchcount),2) + !String.IsEqual(Skin.String(couch_next_pct),0) + !Player.Paused</start>
+        <stop>!Skin.TimerIsRunning(couchcount)</stop>
+        <onstart>Skin.Reset(couch_next_auto)</onstart>
+        <onstart>Skin.TimerStart(couchskipped)</onstart>
+        <onstart>Skin.SetString(couch_jump,credits)</onstart>
+    </timer>
+    <timer>
+        <name>couchnextcancel</name>
+        <description>Couchlight: calls the countdown off for this viewing when anything but OK is done while the credits button is up: pausing, seeking (also seeking into the credits from elsewhere), opening the controls. The button stays, without its countdown, and OK on it still works.</description>
+        <start>Skin.HasSetting(couch_next_auto) + Window.IsVisible(1122) + [Player.Paused | Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1) | Window.IsActive(videoosd)]</start>
+        <stop>!Skin.HasSetting(couch_next_auto)</stop>
+        <onstart>Skin.Reset(couch_next_auto)</onstart>
+    </timer>
+    <timer>
+        <name>couchintroauto</name>
+        <description>Couchlight: skips an episode's opening titles without asking, once, if the launcher has not already (it times that jump to the picture; this only knows whole seconds, so it waits a second or two into the titles). The launcher switches couch_intro_auto on when that is wanted; "Skip intro" is not shown meanwhile. Asks for the jump as OK on "Skip intro" does, and switches itself off, so going back into the titles afterwards plays them. The long condition is CouchIntroNow from Includes.xml, which cannot be used here.</description>
+        <start>Skin.HasSetting(couch_intro_auto) + Player.HasVideo + VideoPlayer.Content(episodes) + String.IsEqual(VideoPlayer.DBID,Skin.String(couch_intro_id)) + Integer.IsGreaterOrEqual(Player.Time,Skin.Numeric(couch_intro_from)) + Integer.IsLess(Player.Time,Skin.Numeric(couch_intro_to)) + !Player.Paused</start>
+        <stop>!Skin.HasSetting(couch_intro_auto)</stop>
+        <onstart>Skin.Reset(couch_intro_auto)</onstart>
+        <onstart>Skin.TimerStart(couchskipped)</onstart>
+        <onstart>Skin.SetString(couch_jump,intro)</onstart>
+    </timer>
+    <timer>
+        <name>couchjumpwait</name>
+        <description>Couchlight: a jump past the opening titles or the closing credits has been asked for (skin string couch_jump: "intro" or "credits"; set by VideoOSD.xml and the timers above). The launcher makes it, behind a short dip to black, and empties couch_jump. If it has not done so within a second (no launcher running), couchjumpintro or couchjumpcredits make the jump themselves, without the dip.</description>
+        <start reset="true">!String.IsEmpty(Skin.String(couch_jump))</start>
+        <stop>String.IsEmpty(Skin.String(couch_jump))</stop>
+    </timer>
+    <timer>
+        <name>couchjumpintro</name>
+        <description>Couchlight: see couchjumpwait.</description>
+        <start>String.IsEqual(Skin.String(couch_jump),intro) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchjumpwait),1)</start>
+        <stop>String.IsEmpty(Skin.String(couch_jump))</stop>
+        <onstart>Skin.Reset(couch_jump)</onstart>
+        <onstart>PlayerControl(SeekPercentage($INFO[Skin.String(couch_intro_pct)]))</onstart>
+    </timer>
+    <timer>
+        <name>couchjumpcredits</name>
+        <description>Couchlight: see couchjumpwait.</description>
+        <start>String.IsEqual(Skin.String(couch_jump),credits) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchjumpwait),1)</start>
+        <stop>String.IsEmpty(Skin.String(couch_jump))</stop>
+        <onstart>Skin.Reset(couch_jump)</onstart>
+        <onstart>PlayerControl(SeekPercentage($INFO[Skin.String(couch_next_pct)]))</onstart>
+    </timer>
+    <timer>
+        <name>couchwatching</name>
+        <description>Couchlight: counts how long the launcher has been "running a video" (skin setting couch_watching) with no video playing. Custom_1120_CouchCover.xml keeps Kodi's menus black during that time, for at most 15 seconds.</description>
+        <start reset="true">Skin.HasSetting(couch_watching) + !Player.HasVideo</start>
+        <stop>!Skin.HasSetting(couch_watching) | Player.HasVideo</stop>
+    </timer>
+    <timer>
+        <name>couchskipped</name>
+        <description>Couchlight: runs for 5 seconds after "Skip intro", "Skip" or "Next episode" was chosen or ran out (started from VideoOSD.xml and the timers above), and when the launcher jumps by itself (it switches the skin setting couch_skipping on, which starts this and is switched off again here). While it runs the seek bar stays hidden (DialogSeekBar.xml): the jump should just happen, without the bar sitting on the picture afterwards.</description>
+        <start reset="true">Skin.HasSetting(couch_skipping)</start>
+        <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(couchskipped),5)</stop>
+        <onstart>Skin.Reset(couch_skipping)</onstart>
+    </timer>
+    <timer>
+        <name>1109_topbaroverlay</name>
+        <description>A timer that is activated when the topbaroverlay is loaded and stops automatically after 5 seconds (or playback is resumed)</description>
+        <start reset="true">[Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo)] | [Window.IsActive(1109) + [Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)]]</start>
+        <reset>Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)</reset>
+        <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(1109_topbaroverlay),5) | Player.Playing</stop>
+    </timer>
+</timers>

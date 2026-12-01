@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Couchlight: the "Skip intro" button, bottom right, while an episode's opening titles are playing.
+     It is only a picture: it takes no key presses. While it shows, OK opens the player controls as
+     usual, and VideoOSD.xml turns that into a request for the jump, which the launcher makes behind a
+     short dip to black (see the skin string couch_jump in Timers.xml).
+     When it shows is decided by the CouchIntroNow expression in Includes.xml; the launcher switches
+     it on at the exact moment the titles start (see Kodi.kt, watch).
+     It does not show while the skin setting couch_intro_auto is on: the titles are then about to be
+     skipped without asking. -->
+<window type="dialog" id="1121">
+	<visible>$EXP[CouchIntroNow] + Window.IsActive(fullscreenvideo) + !Window.IsActive(videoosd) + !Skin.HasSetting(couch_intro_auto) + String.IsEmpty(Skin.String(couch_jump))</visible>
+	<animation type="WindowOpen" reversible="false">
+		<effect type="fade" start="0" end="100" time="220"/>
+		<effect type="slide" start="0,14" end="0,0" time="220" tween="cubic" easing="out"/>
+	</animation>
+	<animation type="WindowClose" reversible="false">
+		<effect type="fade" start="100" end="0" time="180"/>
+	</animation>
+	<zorder>1</zorder>
+	<controls>
+		<control type="image">
+			<left>1604</left>
+			<top>884</top>
+			<width>220</width>
+			<height>64</height>
+			<texture border="32" colordiffuse="F2FFFFFF">couch/pill.png</texture>
+		</control>
+		<control type="grouplist">
+			<left>1604</left>
+			<top>884</top>
+			<width>220</width>
+			<height>64</height>
+			<orientation>horizontal</orientation>
+			<align>center</align>
+			<itemgap>12</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<control type="image">
+				<left>0</left>
+				<top>20</top>
+				<width>24</width>
+				<height>24</height>
+				<texture colordiffuse="FF10131A">couch/skip.png</texture>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>0</top>
+				<width>auto</width>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>couch_button</font>
+				<textcolor>FF10131A</textcolor>
+				<label>Skip intro</label>
+			</control>
+		</control>
+	</controls>
+</window>
